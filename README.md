@@ -155,7 +155,7 @@ pytest -v
 ## 🗺️ Roadmap
 
 - [x] **Phase 0:** Domain model, business rules, API contract, and `README.md`
-- [ ] **Phase 1:** Project scaffolding, Docker PostgreSQL, Alembic, and `/health`
+- [x] **Phase 1:** Project scaffolding, Docker PostgreSQL, Alembic, and `/health`
 - [ ] **Phase 2:** Medical Devices CRUD + integration tests
 - [ ] **Phase 3:** ECNs + workflow state-machine tests
 - [ ] **Phase 4:** Validation protocols + `/traceability` endpoint
