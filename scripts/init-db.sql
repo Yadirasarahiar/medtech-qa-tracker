@@ -1,0 +1,1 @@
+CREATE DATABASE medtech_qa_test;
