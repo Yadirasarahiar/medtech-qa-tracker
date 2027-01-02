@@ -23,3 +23,47 @@ def create_device(payload: DeviceCreate, db: Session = Depends(get_db)) -> Medic
     db.refresh(device)
     return device
 
+@router.get("", response_model=list[DeviceResponse])
+def list_devices(
+    device_class: DeviceClass | None = None,
+    status_filter: DeviceStatus | None = Query(default=None, alias="status"),
+    db: Session = Depends(get_db),
+) -> list[MedicalDevice]:
+    stmt = select(MedicalDevice)
+    if device_class is not None:
+        stmt = stmt.where(MedicalDevice.device_class == device_class)
+    if status_filter is not None:
+        stmt = stmt.where(MedicalDevice.status == status_filter)
+    stmt = stmt.order_by(MedicalDevice.id)
+    return list(db.scalars(stmt).all())
+
+@router.get("/{device_id}", response_model=DeviceResponse)
+def get_device(device_id: int, db: Session = Depends(get_db)) -> MedicalDevice:
+    device = db.get(MedicalDevice, device_id)
+    if device is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Device not found",
+        )
+    return device
+
+@router.patch("/{device_id}", response_model=DeviceResponse)
+def update_device(
+    device_id: int,
+    payload: DeviceUpdate,
+    db: Session = Depends(get_db),
+) -> MedicalDevice:
+    device = db.get(MedicalDevice, device_id)
+    if device is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Device not found",
+        )
+
+    updates = payload.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        setattr(device, field, value)
+
+    db.commit()
+    db.refresh(device)
+    return device
